@@ -1,0 +1,6 @@
+SWP updates to make:
+- dark theme 
+- marquee the upcoming events
+- anchor tag the welfare & grievance to the original website
+- add the buttons for all schools for upcoming events and remove the button below events dashboard
+- make the visual interactive calender

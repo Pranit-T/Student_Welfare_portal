@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - NMIMS Student Welfare Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Config for Custom Colors -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#D22027', // NMIMS Red
+                        primaryHover: '#A6192E', // NMIMS Dark Red
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+
+        /* Role selector styles */
+        .role-option {
+            flex: 1;
+            text-align: center;
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        .role-option::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .role-option:hover {
+            background-color: #fef2f2;
+        }
+        .role-option.selected {
+            border-color: #D22027;
+            background-color: #fef2f2;
+            box-shadow: 0 0 0 3px rgba(210, 32, 39, 0.1);
+        }
+        .role-option.selected .role-icon {
+            color: #D22027;
+            transform: scale(1.1);
+        }
+        .role-option.selected .role-label {
+            color: #D22027;
+            font-weight: 700;
+        }
+        .role-option .role-icon {
+            transition: all 0.3s ease;
+        }
+        .role-option .check-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #D22027;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.3s ease;
+        }
+        .role-option.selected .check-badge {
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Login Card Container -->
+    <div class="max-w-md w-full bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden">
+        
+        <!-- Top Banner / Logo Area -->
+        <div class="bg-gray-900 p-8 flex flex-col items-center justify-center text-center relative overflow-hidden">
+            <!-- Decorative background elements -->
+            <div class="absolute top-0 left-0 w-full h-2 bg-[#D22027]"></div>
+            <div class="absolute -right-10 -bottom-10 w-32 h-32 bg-[#D22027] rounded-full blur-3xl opacity-20"></div>
+            
+            <div class="z-10 mb-2 bg-white/95 p-4 rounded-2xl shadow-sm border border-gray-100">
+                <img src="logo.png" alt="NMIMS Logo" class="h-16 md:h-20 w-auto">
+            </div>
+        </div>
+
+        <!-- Form Area -->
+        <div class="p-8">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-1 text-center">Welcome Back</h2>
+            <p class="text-sm text-gray-500 dark:text-gray-400 text-center mb-6">Sign in to the Student Welfare Portal</p>
+            
+            <form id="login-form" class="space-y-5">
+                <!-- Role Selector -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Sign in as</label>
+                    <div class="flex gap-3">
+                        <div class="role-option selected" data-role="user" id="role-user">
+                            <div class="check-badge"><i class="fas fa-check"></i></div>
+                            <div class="role-icon text-2xl mb-1.5 text-gray-500">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                            <div class="role-label text-sm font-semibold text-gray-700 dark:text-gray-300">Student</div>
+                            <div class="text-[11px] text-gray-400 mt-0.5">View events & calendar</div>
+                        </div>
+                        <div class="role-option" data-role="admin" id="role-admin">
+                            <div class="check-badge"><i class="fas fa-check"></i></div>
+                            <div class="role-icon text-2xl mb-1.5 text-gray-500">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <div class="role-label text-sm font-semibold text-gray-700 dark:text-gray-300">Admin</div>
+                            <div class="text-[11px] text-gray-400 mt-0.5">Manage & add events</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="selected-role" name="role" value="user">
+                </div>
+
+                <!-- Username / ID -->
+                <div>
+                    <label for="student-id" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" id="id-label">Student ID / Email</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i class="fas fa-user text-gray-400"></i>
+                        </div>
+                        <input type="text" id="student-id" required class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-[#D22027] focus:border-[#D22027] transition-all outline-none" placeholder="Enter your SAP ID or Email">
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div>
+                    <label for="password" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Password</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input type="password" id="password" required class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-[#D22027] focus:border-[#D22027] transition-all outline-none" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <!-- Extras -->
+                <div class="flex items-center justify-between text-sm">
+                    <label class="flex items-center text-gray-600 dark:text-gray-400 cursor-pointer">
+                        <input type="checkbox" class="rounded border-gray-300 text-[#D22027] shadow-sm focus:border-[#D22027] focus:ring focus:ring-[#D22027] focus:ring-opacity-50 w-4 h-4 mr-2">
+                        Remember me
+                    </label>
+                    <a href="#" class="font-semibold text-[#D22027] hover:text-[#A6192E] transition-colors">Forgot Password?</a>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-2">
+                    <button type="submit" class="w-full bg-[#D22027] hover:bg-[#A6192E] text-white font-bold py-3.5 rounded-xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 flex justify-center items-center gap-2">
+                        Sign In <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+            
+            <div class="mt-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                <p>Having trouble signing in? <a href="#" class="font-semibold text-gray-700 dark:text-gray-300 hover:text-[#D22027] transition-colors">Contact IT Support</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Role Selector Logic
+        const roleOptions = document.querySelectorAll('.role-option');
+        const selectedRoleInput = document.getElementById('selected-role');
+        const idLabel = document.getElementById('id-label');
+        const studentIdInput = document.getElementById('student-id');
+
+        roleOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                roleOptions.forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+                const role = option.getAttribute('data-role');
+                selectedRoleInput.value = role;
+                
+                // Update label and placeholder based on role
+                if (role === 'admin') {
+                    idLabel.textContent = 'Admin ID / Email';
+                    studentIdInput.placeholder = 'Enter your Admin ID or Email';
+                } else {
+                    idLabel.textContent = 'Student ID / Email';
+                    studentIdInput.placeholder = 'Enter your SAP ID or Email';
+                }
+            });
+        });
+
+        // Form Submit - Store role and redirect
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const role = selectedRoleInput.value;
+            const userId = document.getElementById('student-id').value;
+            
+            // Store in localStorage
+            localStorage.setItem('userRole', role);
+            localStorage.setItem('userId', userId);
+            localStorage.setItem('userName', userId); // Use ID as name for now
+            
+            // Redirect to dashboard
+            window.location.href = 'index.html';
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Welfare Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Config for Custom Colors and Fonts -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#D22027', // NMIMS Red
+                        primaryHover: '#A6192E', // NMIMS Dark Red
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom CSS for specific component overrides and animations -->
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Tab Switching */
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; }
+        
+        /* Custom Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #68D391; /* green-400 */
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #68D391;
+        }
+        .toggle-checkbox:checked + .toggle-label:after {
+            transform: translateX(100%);
+            border-color: white;
+        }
+        
+        /* Marquee Animation */
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(-50% - 0.75rem)); }
+        }
+        .animate-marquee {
+            animation: marquee 20s linear infinite;
+        }
+        .marquee-container:hover .animate-marquee {
+            animation-play-state: paused;
+        }
+
+        /* Fade in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        /* Dropdown Menu Styles */
+        .filter-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        .filter-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%) translateY(8px);
+            min-width: 200px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 8px;
+            box-shadow: 0 20px 40px -8px rgba(0,0,0,0.15), 0 8px 16px -4px rgba(0,0,0,0.08);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+            z-index: 50;
+        }
+        .filter-dropdown-menu::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 0;
+            right: 0;
+            height: 12px;
+        }
+        .filter-dropdown-menu::after {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-left: 1px solid #e5e7eb;
+            border-top: 1px solid #e5e7eb;
+            border-radius: 3px 0 0 0;
+        }
+        .filter-dropdown:hover .filter-dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+        .filter-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4b5563;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .filter-dropdown-item:hover {
+            background-color: #fef2f2;
+            color: #b91c1c;
+        }
+        .filter-dropdown-item i {
+            width: 18px;
+            text-align: center;
+            font-size: 14px;
+            color: #9ca3af;
+            transition: color 0.15s ease;
+        }
+        .filter-dropdown-item:hover i {
+            color: #dc2626;
+        }
+        .filter-dropdown-item.active-filter {
+            background-color: #fef2f2;
+            color: #b91c1c;
+        }
+        .filter-dropdown-item.active-filter i {
+            color: #dc2626;
+        }
+
+        /* Dark mode dropdown */
+        .dark .filter-dropdown-menu {
+            background: #1f2937;
+            border-color: #374151;
+            box-shadow: 0 20px 40px -8px rgba(0,0,0,0.5), 0 8px 16px -4px rgba(0,0,0,0.3);
+        }
+        .dark .filter-dropdown-menu::after {
+            background: #1f2937;
+            border-color: #374151;
+        }
+        .dark .filter-dropdown-item {
+            color: #d1d5db;
+        }
+        .dark .filter-dropdown-item:hover {
+            background-color: rgba(153, 27, 27, 0.25);
+            color: #fca5a5;
+        }
+        .dark .filter-dropdown-item:hover i {
+            color: #f87171;
+        }
+        .dark .filter-dropdown-item i {
+            color: #6b7280;
+        }
+        .dark .filter-dropdown-item.active-filter {
+            background-color: rgba(153, 27, 27, 0.25);
+            color: #fca5a5;
+        }
+        .dark .filter-dropdown-item.active-filter i {
+            color: #f87171;
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            padding: 14px 20px;
+            border-radius: 14px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: toastIn 0.4s ease forwards;
+            max-width: 380px;
+        }
+        .toast.success { background: linear-gradient(135deg, #059669, #10b981); }
+        .toast.error { background: linear-gradient(135deg, #dc2626, #ef4444); }
+        .toast.info { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+        .toast.removing { animation: toastOut 0.3s ease forwards; }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(60px) scale(0.95); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateX(0) scale(1); }
+            to { opacity: 0; transform: translateX(60px) scale(0.95); }
+        }
+
+        /* Admin badge pulse */
+        .admin-pulse {
+            animation: adminPulse 2s ease-in-out infinite;
+        }
+        @keyframes adminPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(210, 32, 39, 0.3); }
+            50% { box-shadow: 0 0 0 6px rgba(210, 32, 39, 0); }
+        }
+
+        /* Enhanced Calendar & Hover Popover Styles */
+        .calendar-cell {
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .calendar-cell:hover {
+            z-index: 20;
+        }
+        #calendar-hover-popover {
+            transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+        .agenda-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .agenda-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .agenda-scroll::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        .dark .agenda-scroll::-webkit-scrollbar-thumb {
+            background: rgba(75, 85, 99, 0.6);
+        }
+    </style>
+    
+    <!-- Dark Mode Init -->
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100 antialiased min-h-screen flex flex-col md:flex-row">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-full md:w-64 bg-white dark:bg-gray-800 shadow-md flex-shrink-0 md:min-h-screen z-10 sticky top-0 md:relative">
+        <div class="p-6 flex items-center justify-between md:block border-b border-gray-100 dark:border-gray-700 md:border-none">
+            <div class="flex items-center justify-center md:justify-start w-full">
+                <img src="logo.png" alt="NMIMS Logo" class="w-36 md:w-52 h-auto dark:bg-white dark:p-2 dark:rounded-xl">
+            </div>
+            <button id="mobile-menu-btn" class="md:hidden text-gray-500 hover:text-gray-700 dark:text-gray-400 focus:outline-none transition-colors">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- Role Badge -->
+        <div class="px-5 py-3 mx-4 mt-3 rounded-xl bg-gray-50 dark:bg-gray-700/40 border border-gray-100 dark:border-gray-700">
+            <div class="flex items-center gap-3">
+                <div id="role-avatar" class="w-9 h-9 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-gray-500 dark:text-gray-300 text-sm font-bold">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p id="role-display-name" class="text-sm font-bold text-gray-800 dark:text-white truncate">Student</p>
+                    <p id="role-badge-text" class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                        <span id="role-dot" class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block"></span> Student
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <nav id="sidebar-nav" class="hidden md:block mt-2 px-4 pb-4">
+            <ul class="space-y-2">
+                <li>
+                    <button class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left font-medium transition-all bg-red-50 text-red-700 dark:bg-red-900/40 dark:text-red-300" data-target="events-module">
+                        <i class="fas fa-calendar-alt w-5 text-center text-lg"></i> Events Dashboard
+                    </button>
+                </li>
+                <li>
+                    <a href="https://nmims.edu/student-grievances.php" target="_blank" rel="noopener noreferrer" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-gray-100 transition-all">
+                        <i class="fas fa-hands-helping w-5 text-center text-lg"></i> Welfare & Grievance
+                    </a>
+                </li>
+                <!-- Admin Only: Add Event -->
+                <li id="add-event-nav" class="hidden">
+                    <button class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-gray-100 transition-all" data-target="add-event-module">
+                        <i class="fas fa-plus-circle w-5 text-center text-lg"></i> Add Event
+                        <span class="ml-auto text-[10px] font-bold bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 px-2 py-0.5 rounded-full">ADMIN</span>
+                    </button>
+                </li>
+                <!-- Admin Only: Manage Events -->
+                <li id="manage-events-nav" class="hidden">
+                    <button class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-gray-100 transition-all" data-target="manage-events-module">
+                        <i class="fas fa-tasks w-5 text-center text-lg"></i> Manage Events
+                        <span class="ml-auto text-[10px] font-bold bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 px-2 py-0.5 rounded-full">ADMIN</span>
+                    </button>
+                </li>
+            </ul>
+            
+            <div class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-700">
+                <ul class="space-y-2">
+                    <li>
+                        <button class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-gray-100 transition-all" data-target="settings-module">
+                            <i class="fas fa-cog w-5 text-center text-lg"></i> Settings
+                        </button>
+                    </li>
+                    <li>
+                        <a href="#" id="logout-btn" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left font-medium text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-900/20 transition-all">
+                            <i class="fas fa-sign-out-alt w-5 text-center text-lg"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 md:p-8 lg:p-10 overflow-y-auto max-h-screen">
+        
+        <!-- MODULE 1: Events Dashboard -->
+        <div id="events-module" class="tab-content active animate-fade-in max-w-7xl mx-auto">
+            <header class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 gap-6">
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white tracking-tight">Events Dashboard</h2>
+                    <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm md:text-base">Discover and manage campus activities and workshops</p>
+                </div>
+                
+                <!-- View Toggle Switch -->
+                <div class="flex items-center bg-gray-200 dark:bg-gray-700/50 rounded-lg p-1">
+                    <button class="view-btn px-4 py-2 rounded-md bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm text-sm font-semibold transition-all duration-200" data-view="calendar">
+                        <i class="fas fa-calendar-day mr-2"></i> Visual Calendar
+                    </button>
+                    <button class="view-btn px-4 py-2 rounded-md text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm font-semibold transition-all duration-200" data-view="timeline">
+                        <i class="fas fa-stream mr-2"></i> Timeline
+                    </button>
+                </div>
+            </header>
+
+            <!-- Filter Dropdowns -->
+            <div class="flex flex-wrap gap-4 mb-10">
+                <!-- All Schools Dropdown -->
+                <div class="filter-dropdown">
+                    <button class="filter-pill px-6 py-2.5 rounded-full border border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-900/40 dark:text-red-300 text-sm font-semibold shadow-sm transition-all hover:bg-red-100 dark:hover:bg-red-900 active flex items-center gap-2" data-filter="All">
+                        <i class="fas fa-university text-xs"></i> All Schools <i class="fas fa-chevron-down text-[10px] ml-1 opacity-60"></i>
+                    </button>
+                    <div class="filter-dropdown-menu">
+                        <div class="filter-dropdown-item active-filter" data-filter="All"><i class="fas fa-th-large"></i> All Schools</div>
+                        <div class="filter-dropdown-item" data-filter="STME"><i class="fas fa-microchip"></i> STME</div>
+                        <div class="filter-dropdown-item" data-filter="SBM"><i class="fas fa-briefcase"></i> SBM</div>
+                        <div class="filter-dropdown-item" data-filter="SOL"><i class="fas fa-balance-scale"></i> SOL</div>
+                        <div class="filter-dropdown-item" data-filter="SPTM"><i class="fas fa-pills"></i> SPTM</div>
+                        <div class="filter-dropdown-item" data-filter="SOM"><i class="fas fa-chart-line"></i> SOM</div>
+                        <div class="filter-dropdown-item" data-filter="SOE"><i class="fas fa-cogs"></i> SOE</div>
+                        <div class="filter-dropdown-item" data-filter="SOLA"><i class="fas fa-paint-brush"></i> SOLA</div>
+                        <div class="filter-dropdown-item" data-filter="SOC"><i class="fas fa-comments"></i> SOC</div>
+                        <div class="filter-dropdown-item" data-filter="SOS"><i class="fas fa-flask"></i> SOS</div>
+                    </div>
+                </div>
+
+                <!-- All Clubs Dropdown -->
+                <div class="filter-dropdown">
+                    <button class="filter-pill px-6 py-2.5 rounded-full border border-gray-200 bg-white text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 text-sm font-semibold shadow-sm transition-all hover:bg-gray-50 hover:text-gray-900 dark:hover:bg-gray-700 dark:hover:text-white flex items-center gap-2" data-filter="AllClubs">
+                        <i class="fas fa-users text-xs"></i> All Clubs <i class="fas fa-chevron-down text-[10px] ml-1 opacity-60"></i>
+                    </button>
+                    <div class="filter-dropdown-menu">
+                        <div class="filter-dropdown-item" data-filter="AllClubs"><i class="fas fa-th-large"></i> All Clubs</div>
+                        <div class="filter-dropdown-item" data-filter="Robotics Club"><i class="fas fa-robot"></i> Robotics Club</div>
+                        <div class="filter-dropdown-item" data-filter="Manthan"><i class="fas fa-lightbulb"></i> Manthan</div>
+                        <div class="filter-dropdown-item" data-filter="Infinix"><i class="fas fa-infinity"></i> Infinix</div>
+                        <div class="filter-dropdown-item" data-filter="Sigma Circle"><i class="fas fa-circle-notch"></i> Sigma Circle</div>
+                        <div class="filter-dropdown-item" data-filter="GDG"><i class="fab fa-google"></i> GDG</div>
+                        <div class="filter-dropdown-item" data-filter="Ecell"><i class="fas fa-rocket"></i> Ecell</div>
+                        <div class="filter-dropdown-item" data-filter="Tech Cyder"><i class="fas fa-code"></i> Tech Cyder</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Events Grid -->
+            <section class="mb-14">
+                <h3 class="text-xl font-bold mb-6 text-gray-800 dark:text-gray-100 flex items-center gap-2">
+                    <i class="fas fa-bolt text-amber-500"></i> Upcoming Events
+                </h3>
+                <div class="marquee-container overflow-hidden w-full relative py-2">
+                    <div class="marquee-content flex gap-6 w-max animate-marquee">
+                        
+                        <!-- Original Set -->
+                        <!-- Card 1 -->
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-lg hover:border-red-100 dark:hover:border-red-900 transition-all duration-300 group w-72 h-64 flex-shrink-0 relative cursor-pointer">
+                            <div class="p-6 transition-all duration-300">
+                                <span class="text-xs font-bold px-2.5 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 rounded-md mb-3 inline-block">Tech</span>
+                                <h4 class="font-bold text-lg text-gray-900 dark:text-white leading-snug">AI & Machine Learning Workshop</h4>
+                            </div>
+                            <div class="p-6 pt-0 opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 absolute bottom-0 left-0 right-0 bg-white dark:bg-gray-800">
+                                <div class="text-sm text-gray-500 dark:text-gray-400 space-y-2 mb-4 border-t border-gray-100 dark:border-gray-700 pt-3">
+                                    <p class="flex items-center gap-2 font-bold text-red-600 dark:text-red-400"><i class="far fa-calendar-alt w-4"></i> Oct 12 • 10:00 AM</p>
+                                    <p class="text-xs leading-relaxed line-clamp-2">Learn the basics of AI and ML models with hands-on projects and expert guidance.</p>
+                                    <p class="flex items-center gap-2 text-xs"><i class="fas fa-map-marker-alt text-red-400 w-4"></i> Main Seminar Hall</p>
+                                </div>
+                                <button class="w-full bg-red-50 dark:bg-gray-700 border border-red-200 dark:border-gray-600 hover:bg-red-600 hover:text-white hover:border-red-600 dark:hover:bg-red-500 text-red-700 dark:text-gray-200 font-semibold py-2 rounded-lg transition-all shadow-sm text-sm">
+                                    RSVP Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-lg hover:border-pink-100 dark:hover:border-pink-900 transition-all duration-300 group w-72 h-64 flex-shrink-0 relative cursor-pointer">
+                            <div class="p-6 transition-all duration-300">
+                                <span class="text-xs font-bold px-2.5 py-1 bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300 rounded-md mb-3 inline-block">Cultural</span>
+                                <h4 class="font-bold text-lg text-gray-900 dark:text-white leading-snug">Annual Diwali Fest 2026</h4>
+                            </div>
+                            <div class="p-6 pt-0 opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 absolute bottom-0 left-0 right-0 bg-white dark:bg-gray-800">
+                                <div class="text-sm text-gray-500 dark:text-gray-400 space-y-2 mb-4 border-t border-gray-100 dark:border-gray-700 pt-3">
+                                    <p class="flex items-center gap-2 font-bold text-pink-600 dark:text-pink-400"><i class="far fa-calendar-alt w-4"></i> Oct 18 • 6:00 PM</p>
+                                    <p class="text-xs leading-relaxed line-clamp-2">Join us for the biggest cultural festival of the year featuring music, dance, and food.</p>
+                                    <p class="flex items-center gap-2 text-xs"><i class="fas fa-map-marker-alt text-pink-400 w-4"></i> Navi Mumbai Campus</p>
+                                </div>
+                                <button class="w-full bg-pink-50 dark:bg-gray-700 border border-pink-200 dark:border-gray-600 hover:bg-pink-600 hover:text-white hover:border-pink-600 dark:hover:bg-pink-500 text-pink-700 dark:text-gray-200 font-semibold py-2 rounded-lg transition-all shadow-sm text-sm">
+                                    RSVP Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-lg hover:border-green-100 dark:hover:border-green-900 transition-all duration-300 group w-72 h-64 flex-shrink-0 relative cursor-pointer">
+                            <div class="p-6 transition-all duration-300">
+                                <span class="text-xs font-bold px-2.5 py-1 bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300 rounded-md mb-3 inline-block">Sports</span>
+                                <h4 class="font-bold text-lg text-gray-900 dark:text-white leading-snug">Inter-College Basketball Finals</h4>
+                            </div>
+                            <div class="p-6 pt-0 opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 absolute bottom-0 left-0 right-0 bg-white dark:bg-gray-800">
+                                <div class="text-sm text-gray-500 dark:text-gray-400 space-y-2 mb-4 border-t border-gray-100 dark:border-gray-700 pt-3">
+                                    <p class="flex items-center gap-2 font-bold text-green-600 dark:text-green-400"><i class="far fa-calendar-alt w-4"></i> Oct 22 • 4:00 PM</p>
+                                    <p class="text-xs leading-relaxed line-clamp-2">Cheer for our team in the final showdown of the inter-college basketball tournament.</p>
+                                    <p class="flex items-center gap-2 text-xs"><i class="fas fa-map-marker-alt text-green-400 w-4"></i> Campus Sports Arena</p>
+                                </div>
+                                <button class="w-full bg-green-50 dark:bg-gray-700 border border-green-200 dark:border-gray-600 hover:bg-green-600 hover:text-white hover:border-green-600 dark:hover:bg-green-500 text-green-700 dark:text-gray-200 font-semibold py-2 rounded-lg transition-all shadow-sm text-sm">
+                                    RSVP Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Duplicate Set for Marquee -->
+                        <!-- Card 1 -->
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-lg hover:border-red-100 dark:hover:border-red-900 transition-all duration-300 group w-72 h-64 flex-shrink-0 relative cursor-pointer">
+                            <div class="p-6 transition-all duration-300">
+                                <span class="text-xs font-bold px-2.5 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 rounded-md mb-3 inline-block">Tech</span>
+                                <h4 class="font-bold text-lg text-gray-900 dark:text-white leading-snug">AI & Machine Learning Workshop</h4>
+                            </div>
+                            <div class="p-6 pt-0 opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 absolute bottom-0 left-0 right-0 bg-white dark:bg-gray-800">
+                                <div class="text-sm text-gray-500 dark:text-gray-400 space-y-2 mb-4 border-t border-gray-100 dark:border-gray-700 pt-3">
+                                    <p class="flex items-center gap-2 font-bold text-red-600 dark:text-red-400"><i class="far fa-calendar-alt w-4"></i> Oct 12 • 10:00 AM</p>
+                                    <p class="text-xs leading-relaxed line-clamp-2">Learn the basics of AI and ML models with hands-on projects and expert guidance.</p>
+                                    <p class="flex items-center gap-2 text-xs"><i class="fas fa-map-marker-alt text-red-400 w-4"></i> Main Seminar Hall</p>
+                                </div>
+                                <button class="w-full bg-red-50 dark:bg-gray-700 border border-red-200 dark:border-gray-600 hover:bg-red-600 hover:text-white hover:border-red-600 dark:hover:bg-red-500 text-red-700 dark:text-gray-200 font-semibold py-2 rounded-lg transition-all shadow-sm text-sm">
+                                    RSVP Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-lg hover:border-pink-100 dark:hover:border-pink-900 transition-all duration-300 group w-72 h-64 flex-shrink-0 relative cursor-pointer">
+                            <div class="p-6 transition-all duration-300">
+                                <span class="text-xs font-bold px-2.5 py-1 bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300 rounded-md mb-3 inline-block">Cultural</span>
+                                <h4 class="font-bold text-lg text-gray-900 dark:text-white leading-snug">Annual Diwali Fest 2026</h4>
+                            </div>
+                            <div class="p-6 pt-0 opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 absolute bottom-0 left-0 right-0 bg-white dark:bg-gray-800">
+                                <div class="text-sm text-gray-500 dark:text-gray-400 space-y-2 mb-4 border-t border-gray-100 dark:border-gray-700 pt-3">
+                                    <p class="flex items-center gap-2 font-bold text-pink-600 dark:text-pink-400"><i class="far fa-calendar-alt w-4"></i> Oct 18 • 6:00 PM</p>
+                                    <p class="text-xs leading-relaxed line-clamp-2">Join us for the biggest cultural festival of the year featuring music, dance, and food.</p>
+                                    <p class="flex items-center gap-2 text-xs"><i class="fas fa-map-marker-alt text-pink-400 w-4"></i> Navi Mumbai Campus</p>
+                                </div>
+                                <button class="w-full bg-pink-50 dark:bg-gray-700 border border-pink-200 dark:border-gray-600 hover:bg-pink-600 hover:text-white hover:border-pink-600 dark:hover:bg-pink-500 text-pink-700 dark:text-gray-200 font-semibold py-2 rounded-lg transition-all shadow-sm text-sm">
+                                    RSVP Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-lg hover:border-green-100 dark:hover:border-green-900 transition-all duration-300 group w-72 h-64 flex-shrink-0 relative cursor-pointer">
+                            <div class="p-6 transition-all duration-300">
+                                <span class="text-xs font-bold px-2.5 py-1 bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300 rounded-md mb-3 inline-block">Sports</span>
+                                <h4 class="font-bold text-lg text-gray-900 dark:text-white leading-snug">Inter-College Basketball Finals</h4>
+                            </div>
+                            <div class="p-6 pt-0 opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 absolute bottom-0 left-0 right-0 bg-white dark:bg-gray-800">
+                                <div class="text-sm text-gray-500 dark:text-gray-400 space-y-2 mb-4 border-t border-gray-100 dark:border-gray-700 pt-3">
+                                    <p class="flex items-center gap-2 font-bold text-green-600 dark:text-green-400"><i class="far fa-calendar-alt w-4"></i> Oct 22 • 4:00 PM</p>
+                                    <p class="text-xs leading-relaxed line-clamp-2">Cheer for our team in the final showdown of the inter-college basketball tournament.</p>
+                                    <p class="flex items-center gap-2 text-xs"><i class="fas fa-map-marker-alt text-green-400 w-4"></i> Campus Sports Arena</p>
+                                </div>
+                                <button class="w-full bg-green-50 dark:bg-gray-700 border border-green-200 dark:border-gray-600 hover:bg-green-600 hover:text-white hover:border-green-600 dark:hover:bg-green-500 text-green-700 dark:text-gray-200 font-semibold py-2 rounded-lg transition-all shadow-sm text-sm">
+                                    RSVP Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calendar Section -->
+            <section class="mb-14" id="calendar-section">
+                <!-- Section Header with Category Filters -->
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 flex items-center justify-center text-sm shadow-xs">
+                                <i class="far fa-calendar-alt"></i>
+                            </span>
+                            Event Calendar
+                        </h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Interactive campus schedule, live event popups, and day agendas</p>
+                    </div>
+
+                    <!-- Category Quick Filter Chips -->
+                    <div id="calendar-category-filters" class="flex flex-wrap items-center gap-1.5 p-1 bg-gray-100/80 dark:bg-gray-800/80 rounded-xl border border-gray-200/60 dark:border-gray-700/60 text-xs">
+                        <button class="cal-filter-btn px-3 py-1.5 rounded-lg font-semibold transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-xs" data-cal-filter="all">All Events</button>
+                        <button class="cal-filter-btn px-3 py-1.5 rounded-lg font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all flex items-center gap-1.5" data-cal-filter="tech"><span class="w-2 h-2 rounded-full bg-blue-500"></span>Tech</button>
+                        <button class="cal-filter-btn px-3 py-1.5 rounded-lg font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all flex items-center gap-1.5" data-cal-filter="cultural"><span class="w-2 h-2 rounded-full bg-pink-500"></span>Cultural</button>
+                        <button class="cal-filter-btn px-3 py-1.5 rounded-lg font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all flex items-center gap-1.5" data-cal-filter="sports"><span class="w-2 h-2 rounded-full bg-green-500"></span>Sports</button>
+                        <button class="cal-filter-btn px-3 py-1.5 rounded-lg font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all flex items-center gap-1.5" data-cal-filter="academic"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Academic</button>
+                    </div>
+                </div>
+
+                <!-- Unified Wide Calendar Card -->
+                <div id="calendar-view-container" class="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden w-full transition-all">
+                    <div class="grid grid-cols-1 lg:grid-cols-12">
+                        
+                        <!-- LEFT: Spacious Calendar Grid (8 cols) -->
+                        <div class="lg:col-span-8 p-5 sm:p-7 flex flex-col justify-between">
+                            <div>
+                                <!-- Calendar Top Controls -->
+                                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                                    <div class="flex items-center gap-3">
+                                        <h4 id="calendar-month-title" class="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white tracking-tight">October 2026</h4>
+                                        <span id="calendar-events-count-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600">3 Events</span>
+                                    </div>
+
+                                    <div class="flex items-center gap-2">
+                                        <button id="today-btn" class="px-3 py-1.5 text-xs font-bold rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 hover:border-gray-300 dark:hover:border-gray-500 transition-all shadow-xs">
+                                            Today
+                                        </button>
+                                        <div class="flex items-center rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-700/50 p-0.5">
+                                            <button id="prev-month-btn" class="p-2 rounded-lg hover:bg-white dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 transition-all" title="Previous Month">
+                                                <i class="fas fa-chevron-left text-xs"></i>
+                                            </button>
+                                            <button id="next-month-btn" class="p-2 rounded-lg hover:bg-white dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 transition-all" title="Next Month">
+                                                <i class="fas fa-chevron-right text-xs"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Weekday Headers -->
+                                <div class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 text-center">
+                                    <div class="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider py-1">Sun</div>
+                                    <div class="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider py-1">Mon</div>
+                                    <div class="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider py-1">Tue</div>
+                                    <div class="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider py-1">Wed</div>
+                                    <div class="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider py-1">Thu</div>
+                                    <div class="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider py-1">Fri</div>
+                                    <div class="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider py-1">Sat</div>
+                                </div>
+
+                                <!-- Dynamic Calendar Grid -->
+                                <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center">
+                                    <!-- Rendered dynamically with spacious cards and hover triggers -->
+                                </div>
+                            </div>
+
+                            <!-- Bottom Legend & Helper Info -->
+                            <div class="mt-6 pt-4 border-t border-gray-100 dark:border-gray-700/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-xs shadow-blue-500/50"></span>
+                                        <span class="font-medium text-gray-600 dark:text-gray-400 text-[11px]">Tech</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-pink-500 shadow-xs shadow-pink-500/50"></span>
+                                        <span class="font-medium text-gray-600 dark:text-gray-400 text-[11px]">Cultural</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-green-500 shadow-xs shadow-green-500/50"></span>
+                                        <span class="font-medium text-gray-600 dark:text-gray-400 text-[11px]">Sports</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-xs shadow-amber-500/50"></span>
+                                        <span class="font-medium text-gray-600 dark:text-gray-400 text-[11px]">Academic</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-purple-500 shadow-xs shadow-purple-500/50"></span>
+                                        <span class="font-medium text-gray-600 dark:text-gray-400 text-[11px]">Workshop</span>
+                                    </div>
+                                </div>
+                                <div class="text-[11px] text-gray-400 dark:text-gray-500 flex items-center gap-1">
+                                    <i class="fas fa-info-circle text-gray-400"></i> Hover date for preview • Click to inspect agenda
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT: Day Agenda & Event Details (4 cols) -->
+                        <div class="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-gray-100 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-800/40 p-5 sm:p-7 flex flex-col justify-between">
+                            <div>
+                                <!-- Selected Date Header -->
+                                <div class="flex items-center justify-between pb-4 mb-5 border-b border-gray-200/70 dark:border-gray-700">
+                                    <div>
+                                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-red-600 dark:text-red-400 block mb-0.5">Day Schedule</span>
+                                        <h5 id="agenda-date-title" class="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-tight">Mon, Oct 12, 2026</h5>
+                                    </div>
+                                    <span id="agenda-event-badge" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300">1 Event</span>
+                                </div>
+
+                                <!-- Events List Container for the Selected Day -->
+                                <div id="agenda-events-list" class="space-y-4 agenda-scroll max-h-[380px] overflow-y-auto pr-1">
+                                    <!-- Rendered via JS -->
+                                </div>
+                            </div>
+
+                            <!-- Upcoming Month Highlights at bottom of agenda -->
+                            <div class="mt-6 pt-4 border-t border-gray-200/70 dark:border-gray-700">
+                                <div class="flex items-center justify-between mb-2.5">
+                                    <h6 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
+                                        <i class="fas fa-fire text-amber-500"></i> Month Highlights
+                                    </h6>
+                                    <span class="text-[10px] text-gray-400 dark:text-gray-500">Upcoming</span>
+                                </div>
+                                <div id="agenda-month-highlights" class="space-y-2">
+                                    <!-- Mini list of upcoming events -->
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Timeline View Container (Toggled via header) -->
+                <div id="timeline-view-container" class="hidden bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 md:p-8 w-full transition-all">
+                    <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100 dark:border-gray-700">
+                        <div>
+                            <h4 class="text-xl font-bold text-gray-900 dark:text-white">Campus Events Timeline</h4>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Chronological stream of all upcoming events</p>
+                        </div>
+                        <button onclick="document.querySelector('[data-view=\'calendar\']').click()" class="text-xs font-bold text-red-600 hover:text-red-700 dark:text-red-400 flex items-center gap-1">
+                            <i class="far fa-calendar-alt"></i> Back to Calendar
+                        </button>
+                    </div>
+                    <div id="timeline-events-list" class="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-200 dark:before:bg-gray-700">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- MODULE 2: Welfare & Grievance Desk -->
+        <div id="welfare-module" class="tab-content animate-fade-in max-w-7xl mx-auto">
+            <header class="mb-10">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white tracking-tight">Welfare & Grievance Desk</h2>
+                <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm md:text-base">Submit support tickets securely, track progress, and access campus resources.</p>
+            </header>
+
+            <!-- CSS Grid Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 xl:gap-10">
+                
+                <!-- Main Area (2/3 width) -->
+                <div class="lg:col-span-2 space-y-10">
+                    
+                    <!-- Submission Form -->
+                    <section class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+                        <div class="p-6 md:p-8 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                                <i class="fas fa-ticket-alt text-red-500"></i> Submit New Ticket
+                            </h3>
+                        </div>
+                        
+                        <div class="p-6 md:p-8">
+                            <form action="#" method="POST" class="space-y-6">
+                                <!-- Category Routing -->
+                                <div>
+                                    <label for="category" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Category / Department <span class="text-red-500">*</span></label>
+                                    <div class="relative">
+                                        <select id="category" name="category" class="w-full appearance-none rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900 py-3 pl-4 pr-10 border transition-all cursor-pointer">
+                                            <option value="" disabled selected>Select an option...</option>
+                                            <option>Infrastructure</option>
+                                            <option>Anti-Ragging</option>
+                                            <option>MBA Tech Academics</option>
+                                            <option>Hostel/Mess</option>
+                                            <option>Mental Health</option>
+                                        </select>
+                                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                                            <i class="fas fa-chevron-down text-sm"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Subject -->
+                                <div>
+                                    <label for="subject" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Subject <span class="text-red-500">*</span></label>
+                                    <input type="text" id="subject" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900 py-3 px-4 border transition-all" placeholder="Brief summary of the issue">
+                                </div>
+                                
+                                <!-- Description -->
+                                <div>
+                                    <label for="description" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Detailed Description <span class="text-red-500">*</span></label>
+                                    <textarea id="description" rows="5" class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900 py-3 px-4 border transition-all resize-y" placeholder="Provide as much detail as possible to help us resolve this quickly..."></textarea>
+                                </div>
+
+                                <!-- Drag & Drop Zone -->
+                                <div>
+                                    <span class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Attachments (Evidence/Documents)</span>
+                                    <div class="mt-1 flex justify-center px-6 py-10 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-xl hover:bg-gray-50 dark:hover:bg-gray-750 hover:border-red-400 transition-all cursor-pointer group bg-gray-50/30 dark:bg-gray-800/30">
+                                        <div class="space-y-2 text-center">
+                                            <div class="w-12 h-12 rounded-full bg-red-50 dark:bg-red-900/50 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                                                <i class="fas fa-cloud-upload-alt text-xl text-red-500 dark:text-red-400"></i>
+                                            </div>
+                                            <div class="flex text-sm text-gray-600 dark:text-gray-400 justify-center">
+                                                <label for="file-upload" class="relative cursor-pointer bg-transparent rounded-md font-bold text-red-600 hover:text-red-700 focus-within:outline-none dark:text-red-400 dark:hover:text-red-300 transition-colors">
+                                                    <span>Click to upload</span>
+                                                    <input id="file-upload" name="file-upload" type="file" class="sr-only">
+                                                </label>
+                                                <p class="pl-1">or drag and drop</p>
+                                            </div>
+                                            <p class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                                                PNG, JPG, PDF up to 10MB
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row items-center justify-between pt-6 border-t border-gray-100 dark:border-gray-700 gap-6">
+                                    <!-- Custom Styled Anonymous Toggle -->
+                                    <div class="flex items-center p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 w-full sm:w-auto">
+                                        <div class="relative inline-block w-10 mr-3 align-middle select-none transition duration-200 ease-in">
+                                            <input type="checkbox" name="toggle" id="anonymous-toggle" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-gray-300 dark:border-gray-600 transition-transform duration-300 z-10 top-0.5 left-0.5"/>
+                                            <label for="anonymous-toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 dark:bg-gray-600 cursor-pointer transition-colors duration-300"></label>
+                                        </div>
+                                        <label for="anonymous-toggle" class="text-sm text-gray-800 dark:text-gray-200 font-bold cursor-pointer select-none">Submit Anonymously</label>
+                                    </div>
+
+                                    <button type="button" class="w-full sm:w-auto px-8 py-3.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                                        Submit Ticket <i class="fas fa-paper-plane text-sm ml-1"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+
+                    <!-- Tracking System Section -->
+                    <section>
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white">Active Tickets Tracker</h3>
+                            <a href="#" class="text-sm font-semibold text-red-600 dark:text-red-400 hover:underline">View All</a>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- Ticket 1: In Review -->
+                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 md:p-6 hover:shadow-md transition-shadow relative overflow-hidden">
+                                <div class="absolute left-0 top-0 bottom-0 w-1 bg-yellow-400"></div>
+                                <div class="flex flex-col sm:flex-row justify-between sm:items-start gap-4 mb-3">
+                                    <div>
+                                        <div class="flex items-center gap-3 mb-1">
+                                            <span class="text-xs font-mono font-bold text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">#TK-8832</span>
+                                            <span class="px-3 py-1 text-xs font-bold rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800/30">In Review</span>
+                                        </div>
+                                        <h4 class="font-bold text-lg text-gray-900 dark:text-white mt-2">Library Wi-Fi Connectivity Issue</h4>
+                                    </div>
+                                </div>
+                                <p class="text-sm font-medium text-gray-600 dark:text-gray-400 line-clamp-2">Frequent disconnections observed on the 2nd floor of the main library near the engineering section. Affecting study sessions during peak hours.</p>
+                                <div class="mt-4 pt-4 border-t border-gray-50 dark:border-gray-700/50 flex flex-wrap items-center text-xs font-semibold text-gray-500 dark:text-gray-400 gap-4 md:gap-6">
+                                    <span class="flex items-center gap-1.5"><i class="far fa-calendar-alt text-gray-400"></i> Oct 02, 2026</span>
+                                    <span class="flex items-center gap-1.5"><i class="fas fa-sitemap text-gray-400"></i> Infrastructure</span>
+                                    <span class="flex items-center gap-1.5 ml-auto text-red-600 dark:text-red-400 cursor-pointer hover:underline">View Details <i class="fas fa-arrow-right text-[10px]"></i></span>
+                                </div>
+                            </div>
+
+                            <!-- Ticket 2: Action Taken -->
+                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 md:p-6 hover:shadow-md transition-shadow relative overflow-hidden">
+                                <div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-500"></div>
+                                <div class="flex flex-col sm:flex-row justify-between sm:items-start gap-4 mb-3">
+                                    <div>
+                                        <div class="flex items-center gap-3 mb-1">
+                                            <span class="text-xs font-mono font-bold text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">#TK-8791</span>
+                                            <span class="px-3 py-1 text-xs font-bold rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300 border border-blue-200 dark:border-blue-800/30">Action Taken</span>
+                                        </div>
+                                        <h4 class="font-bold text-lg text-gray-900 dark:text-white mt-2">Mess Food Quality Complaint</h4>
+                                    </div>
+                                </div>
+                                <p class="text-sm font-medium text-gray-600 dark:text-gray-400 line-clamp-2">The dinner served on Friday was stale. Multiple students reported stomach issues. Requesting a quality check by the student committee.</p>
+                                <div class="mt-4 pt-4 border-t border-gray-50 dark:border-gray-700/50 flex flex-wrap items-center text-xs font-semibold text-gray-500 dark:text-gray-400 gap-4 md:gap-6">
+                                    <span class="flex items-center gap-1.5"><i class="far fa-calendar-alt text-gray-400"></i> Sep 28, 2026</span>
+                                    <span class="flex items-center gap-1.5"><i class="fas fa-utensils text-gray-400"></i> Hostel/Mess</span>
+                                    <span class="flex items-center gap-1.5 ml-auto text-red-600 dark:text-red-400 cursor-pointer hover:underline">View Details <i class="fas fa-arrow-right text-[10px]"></i></span>
+                                </div>
+                            </div>
+
+                            <!-- Ticket 3: Resolved -->
+                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 md:p-6 hover:shadow-md transition-shadow relative overflow-hidden">
+                                <div class="absolute left-0 top-0 bottom-0 w-1 bg-green-500"></div>
+                                <div class="flex flex-col sm:flex-row justify-between sm:items-start gap-4 mb-3">
+                                    <div>
+                                        <div class="flex items-center gap-3 mb-1">
+                                            <span class="text-xs font-mono font-bold text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">#TK-8650</span>
+                                            <span class="px-3 py-1 text-xs font-bold rounded-full bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300 border border-green-200 dark:border-green-800/30">Resolved</span>
+                                        </div>
+                                        <h4 class="font-bold text-lg text-gray-900 dark:text-white mt-2">Course Registration Glitch</h4>
+                                    </div>
+                                </div>
+                                <p class="text-sm font-medium text-gray-600 dark:text-gray-400 line-clamp-2">Unable to select elective subjects for Semester 5 in the portal. It keeps throwing a timeout error.</p>
+                                <div class="mt-4 pt-4 border-t border-gray-50 dark:border-gray-700/50 flex flex-wrap items-center text-xs font-semibold text-gray-500 dark:text-gray-400 gap-4 md:gap-6">
+                                    <span class="flex items-center gap-1.5"><i class="far fa-calendar-alt text-gray-400"></i> Sep 15, 2026</span>
+                                    <span class="flex items-center gap-1.5"><i class="fas fa-book text-gray-400"></i> MBA Tech Academics</span>
+                                    <span class="flex items-center gap-1.5 ml-auto text-red-600 dark:text-red-400 cursor-pointer hover:underline">View Details <i class="fas fa-arrow-right text-[10px]"></i></span>
+                                </div>
+                            </div>
+                            
+                            <!-- Ticket 4: Submitted -->
+                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 md:p-6 hover:shadow-md transition-shadow relative overflow-hidden">
+                                <div class="absolute left-0 top-0 bottom-0 w-1 bg-gray-400"></div>
+                                <div class="flex flex-col sm:flex-row justify-between sm:items-start gap-4 mb-3">
+                                    <div>
+                                        <div class="flex items-center gap-3 mb-1">
+                                            <span class="text-xs font-mono font-bold text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">#TK-8855</span>
+                                            <span class="px-3 py-1 text-xs font-bold rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600">Submitted</span>
+                                        </div>
+                                        <h4 class="font-bold text-lg text-gray-900 dark:text-white mt-2">Request for Counseling Appointment</h4>
+                                    </div>
+                                </div>
+                                <p class="text-sm font-medium text-gray-600 dark:text-gray-400 line-clamp-2">I would like to schedule a session with the campus counselor this week to discuss academic stress.</p>
+                                <div class="mt-4 pt-4 border-t border-gray-50 dark:border-gray-700/50 flex flex-wrap items-center text-xs font-semibold text-gray-500 dark:text-gray-400 gap-4 md:gap-6">
+                                    <span class="flex items-center gap-1.5"><i class="far fa-calendar-alt text-gray-400"></i> Oct 04, 2026</span>
+                                    <span class="flex items-center gap-1.5"><i class="fas fa-brain text-gray-400"></i> Mental Health</span>
+                                    <span class="flex items-center gap-1.5 ml-auto text-red-600 dark:text-red-400 cursor-pointer hover:underline">View Details <i class="fas fa-arrow-right text-[10px]"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Resource Sidebar (1/3 width) -->
+                <aside class="lg:col-span-1 space-y-6">
+                    
+                    <!-- Mental Health Resource (Moved to top for visibility) -->
+                    <div class="bg-gradient-to-br from-red-600 to-primaryHover rounded-2xl p-8 border border-red-500 shadow-lg text-white relative overflow-hidden group">
+                        <!-- Decorative bg circle -->
+                        <div class="absolute -right-6 -top-6 w-32 h-32 bg-white/10 rounded-full blur-2xl group-hover:bg-white/20 transition-all duration-500"></div>
+                        
+                        <div class="text-red-200 mb-5 text-4xl">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-3 tracking-tight">Need someone to talk to?</h3>
+                        <p class="text-red-100 font-medium mb-8 text-sm leading-relaxed">Confidential support from campus counselors available 24/7. Your mental health matters to us.</p>
+                        
+                        <button class="w-full bg-white text-red-700 hover:bg-gray-50 font-bold py-3.5 px-4 rounded-xl transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                            <i class="far fa-calendar-check"></i> Book a Session
+                        </button>
+                    </div>
+
+                    <!-- Emergency Contacts -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border-l-4 border-red-500 overflow-hidden">
+                        <div class="p-6 border border-l-0 border-gray-100 dark:border-gray-700 rounded-r-2xl">
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-3 mb-6">
+                                <div class="bg-red-100 dark:bg-red-900/30 p-2 rounded-lg text-red-500">
+                                    <i class="fas fa-phone-alt"></i>
+                                </div>
+                                Emergency Info
+                            </h3>
+                            <ul class="space-y-5">
+                                <li class="flex items-start gap-4">
+                                    <div class="bg-gray-50 dark:bg-gray-700 p-2.5 rounded-lg text-gray-600 dark:text-gray-400 mt-0.5">
+                                        <i class="fas fa-shield-alt w-4 text-center"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-gray-900 dark:text-white">Campus Security</p>
+                                        <a href="tel:+18001234567" class="text-sm font-semibold text-gray-500 hover:text-red-600 dark:hover:text-red-400 transition-colors mt-0.5 block">+1 (800) 123-4567</a>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-4">
+                                    <div class="bg-gray-50 dark:bg-gray-700 p-2.5 rounded-lg text-gray-600 dark:text-gray-400 mt-0.5">
+                                        <i class="fas fa-user-shield w-4 text-center"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-gray-900 dark:text-white">Night Warden (Boys)</p>
+                                        <a href="tel:+18001234568" class="text-sm font-semibold text-gray-500 hover:text-red-600 dark:hover:text-red-400 transition-colors mt-0.5 block">+1 (800) 123-4568</a>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-4">
+                                    <div class="bg-gray-50 dark:bg-gray-700 p-2.5 rounded-lg text-gray-600 dark:text-gray-400 mt-0.5">
+                                        <i class="fas fa-user-shield w-4 text-center"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-gray-900 dark:text-white">Night Warden (Girls)</p>
+                                        <a href="tel:+18001234569" class="text-sm font-semibold text-gray-500 hover:text-red-600 dark:hover:text-red-400 transition-colors mt-0.5 block">+1 (800) 123-4569</a>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-4">
+                                    <div class="bg-gray-50 dark:bg-gray-700 p-2.5 rounded-lg text-gray-600 dark:text-gray-400 mt-0.5">
+                                        <i class="fas fa-ambulance w-4 text-center"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-gray-900 dark:text-white">Medical Center</p>
+                                        <a href="tel:+18001234570" class="text-sm font-semibold text-gray-500 hover:text-red-600 dark:hover:text-red-400 transition-colors mt-0.5 block">+1 (800) 123-4570</a>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                </aside>
+            </div>
+        </div>
+
+        <!-- MODULE: Add Event (Admin Only) -->
+        <div id="add-event-module" class="tab-content animate-fade-in max-w-7xl mx-auto">
+            <header class="mb-8">
+                <div class="flex items-center gap-3 mb-2">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white tracking-tight">Add New Event</h2>
+                    <span class="px-3 py-1 text-xs font-bold rounded-full bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 border border-red-200 dark:border-red-800/30">ADMIN</span>
+                </div>
+                <p class="text-gray-500 dark:text-gray-400 text-sm md:text-base">Create and publish events to the campus calendar.</p>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <!-- Add Event Form (3/5 width) -->
+                <div class="lg:col-span-3">
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+                        <div class="p-6 md:p-8 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                                <i class="fas fa-calendar-plus text-red-500"></i> Event Details
+                            </h3>
+                        </div>
+                        <div class="p-6 md:p-8">
+                            <form id="add-event-form" class="space-y-6">
+                                <!-- Event Title -->
+                                <div>
+                                    <label for="event-title" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Event Title <span class="text-red-500">*</span></label>
+                                    <input type="text" id="event-title" required class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900 py-3 px-4 border transition-all" placeholder="e.g., AI & Machine Learning Workshop">
+                                </div>
+
+                                <!-- Date & Time Row -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="event-date" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Date <span class="text-red-500">*</span></label>
+                                        <input type="date" id="event-date" required class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900 py-3 px-4 border transition-all">
+                                    </div>
+                                    <div>
+                                        <label for="event-time" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Time <span class="text-red-500">*</span></label>
+                                        <input type="time" id="event-time" required class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900 py-3 px-4 border transition-all">
+                                    </div>
+                                </div>
+
+                                <!-- Event Type & Location Row -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="event-type" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Event Type <span class="text-red-500">*</span></label>
+                                        <div class="relative">
+                                            <select id="event-type" required class="w-full appearance-none rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900 py-3 pl-4 pr-10 border transition-all cursor-pointer">
+                                                <option value="" disabled selected>Select type...</option>
+                                                <option value="tech">Tech</option>
+                                                <option value="cultural">Cultural</option>
+                                                <option value="sports">Sports</option>
+                                                <option value="academic">Academic</option>
+                                                <option value="workshop">Workshop</option>
+                                                <option value="seminar">Seminar</option>
+                                            </select>
+                                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                                                <i class="fas fa-chevron-down text-sm"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label for="event-location" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Location <span class="text-red-500">*</span></label>
+                                        <input type="text" id="event-location" required class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900 py-3 px-4 border transition-all" placeholder="e.g., Main Seminar Hall">
+                                    </div>
+                                </div>
+
+                                <!-- School / Club Association -->
+                                <div>
+                                    <label for="event-school" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">School / Club</label>
+                                    <div class="relative">
+                                        <select id="event-school" class="w-full appearance-none rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900 py-3 pl-4 pr-10 border transition-all cursor-pointer">
+                                            <option value="All">All (Campus-wide)</option>
+                                            <optgroup label="Schools">
+                                                <option value="STME">STME</option>
+                                                <option value="SBM">SBM</option>
+                                                <option value="SOL">SOL</option>
+                                                <option value="SPTM">SPTM</option>
+                                                <option value="SOM">SOM</option>
+                                                <option value="SOE">SOE</option>
+                                                <option value="SOLA">SOLA</option>
+                                                <option value="SOC">SOC</option>
+                                                <option value="SOS">SOS</option>
+                                            </optgroup>
+                                            <optgroup label="Clubs">
+                                                <option value="Robotics Club">Robotics Club</option>
+                                                <option value="Manthan">Manthan</option>
+                                                <option value="Infinix">Infinix</option>
+                                                <option value="Sigma Circle">Sigma Circle</option>
+                                                <option value="GDG">GDG</option>
+                                                <option value="Ecell">Ecell</option>
+                                                <option value="Tech Cyder">Tech Cyder</option>
+                                            </optgroup>
+                                        </select>
+                                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                                            <i class="fas fa-chevron-down text-sm"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Description -->
+                                <div>
+                                    <label for="event-description" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Description <span class="text-red-500">*</span></label>
+                                    <textarea id="event-description" rows="4" required class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900 py-3 px-4 border transition-all resize-y" placeholder="Describe the event in detail..."></textarea>
+                                </div>
+
+                                <!-- Submit -->
+                                <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                                    <button type="submit" class="flex-1 px-8 py-3.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                                        <i class="fas fa-plus-circle"></i> Publish Event
+                                    </button>
+                                    <button type="reset" class="px-6 py-3.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-bold rounded-xl transition-all flex items-center justify-center gap-2">
+                                        <i class="fas fa-undo"></i> Reset
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Event Preview Card (2/5 width) -->
+                <div class="lg:col-span-2">
+                    <div class="sticky top-8">
+                        <h4 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-2"><i class="fas fa-eye"></i> Live Preview</h4>
+                        <div id="event-preview-card" class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+                            <div class="p-6">
+                                <span id="preview-type-badge" class="text-xs font-bold px-2.5 py-1 bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400 rounded-md mb-3 inline-block">Type</span>
+                                <h4 id="preview-title" class="font-bold text-lg text-gray-900 dark:text-white leading-snug mb-3">Event Title</h4>
+                                <div class="text-sm text-gray-500 dark:text-gray-400 space-y-2">
+                                    <p id="preview-date" class="flex items-center gap-2 font-bold text-red-600 dark:text-red-400"><i class="far fa-calendar-alt w-4"></i> Select a date</p>
+                                    <p id="preview-desc" class="text-xs leading-relaxed line-clamp-3">Event description will appear here...</p>
+                                    <p id="preview-location" class="flex items-center gap-2 text-xs"><i class="fas fa-map-marker-alt text-red-400 w-4"></i> Location</p>
+                                    <p id="preview-school" class="flex items-center gap-2 text-xs"><i class="fas fa-university text-gray-400 w-4"></i> All</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Events Added -->
+                        <h4 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-8 mb-4 flex items-center gap-2"><i class="fas fa-history"></i> Recently Added</h4>
+                        <div id="recent-events-list" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                            <p class="text-sm text-gray-400 dark:text-gray-500 italic">No events added yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE: Manage Events (Admin Only) -->
+        <div id="manage-events-module" class="tab-content animate-fade-in max-w-7xl mx-auto">
+            <header class="mb-8">
+                <div class="flex items-center gap-3 mb-2">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white tracking-tight">Manage Events</h2>
+                    <span class="px-3 py-1 text-xs font-bold rounded-full bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 border border-red-200 dark:border-red-800/30">ADMIN</span>
+                </div>
+                <p class="text-gray-500 dark:text-gray-400 text-sm md:text-base">View, edit, and delete published events.</p>
+            </header>
+
+            <div id="all-events-table" class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+                <div class="p-6 md:p-8 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 flex items-center justify-between">
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                        <i class="fas fa-list text-red-500"></i> All Events
+                    </h3>
+                    <span id="total-events-count" class="text-sm font-bold text-gray-500 dark:text-gray-400"></span>
+                </div>
+                <div id="events-table-body" class="divide-y divide-gray-100 dark:divide-gray-700">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 3: Settings -->
+        <div id="settings-module" class="tab-content animate-fade-in max-w-7xl mx-auto">
+            <header class="mb-10">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white tracking-tight">Settings</h2>
+                <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm md:text-base">Manage your portal preferences and configurations.</p>
+            </header>
+
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden max-w-2xl">
+                <div class="p-6 md:p-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900 dark:text-white">Dark Theme</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Switch between light and dark visual modes.</p>
+                        </div>
+                        <div class="flex items-center justify-center p-2 rounded-lg">
+                            <div class="relative inline-block w-10 align-middle select-none transition duration-200 ease-in">
+                                <input type="checkbox" name="theme-toggle" id="theme-toggle" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-gray-300 dark:border-gray-600 transition-transform duration-300 z-10 top-0.5 left-0.5"/>
+                                <label for="theme-toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 dark:bg-gray-600 cursor-pointer transition-colors duration-300"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Interactive JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // ===== TOAST NOTIFICATION SYSTEM =====
+            function showToast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerHTML = `<i class="fas ${icons[type]}"></i> ${message}`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.classList.add('removing');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3500);
+            }
+
+            // ===== ROLE INITIALIZATION =====
+            const userRole = localStorage.getItem('userRole') || 'user';
+            const userId = localStorage.getItem('userId') || 'Student';
+            const isAdmin = userRole === 'admin';
+
+            // Update role badge in sidebar
+            const roleAvatar = document.getElementById('role-avatar');
+            const roleDisplayName = document.getElementById('role-display-name');
+            const roleBadgeText = document.getElementById('role-badge-text');
+            const roleDot = document.getElementById('role-dot');
+
+            if (isAdmin) {
+                roleAvatar.innerHTML = '<i class="fas fa-user-shield"></i>';
+                roleAvatar.className = 'w-9 h-9 rounded-full bg-red-100 dark:bg-red-900/40 flex items-center justify-center text-red-600 dark:text-red-400 text-sm font-bold admin-pulse';
+                roleDisplayName.textContent = userId;
+                roleBadgeText.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block"></span> Administrator';
+                // Show admin nav items
+                document.getElementById('add-event-nav').classList.remove('hidden');
+                document.getElementById('manage-events-nav').classList.remove('hidden');
+            } else {
+                roleAvatar.innerHTML = '<i class="fas fa-user-graduate"></i>';
+                roleDisplayName.textContent = userId;
+                roleBadgeText.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block"></span> Student';
+            }
+
+            // ===== EVENT STORAGE (localStorage) =====
+            const DEFAULT_EVENTS = [
+                { id: 'default-1', title: 'AI & Machine Learning Workshop', date: '2026-10-12', time: '10:00', type: 'tech', location: 'Main Seminar Hall', description: 'Learn the basics of AI and ML models with hands-on projects and expert guidance.', school: 'STME' },
+                { id: 'default-2', title: 'Annual Diwali Fest 2026', date: '2026-10-18', time: '18:00', type: 'cultural', location: 'Navi Mumbai Campus Ground', description: 'Join us for the biggest cultural festival of the year featuring music, dance, and food.', school: 'All' },
+                { id: 'default-3', title: 'Inter-College Basketball Finals', date: '2026-10-22', time: '16:00', type: 'sports', location: 'Campus Sports Arena', description: 'Cheer for our team in the final showdown of the inter-college basketball tournament.', school: 'All' },
+                { id: 'default-4', title: 'Robotics Autonomous Rover Showcase', date: '2026-10-06', time: '11:00', type: 'tech', location: 'Innovation Lab 2', description: 'Live demonstration and speed-maze challenge of student-built autonomous rovers.', school: 'Robotics Club' },
+                { id: 'default-5', title: 'Global Fintech & Markets Summit', date: '2026-10-15', time: '14:30', type: 'academic', location: 'Auditorium A', description: 'Keynote panel exploring AI applications in quantitative finance and algorithmic trading.', school: 'SBM' },
+                { id: 'default-6', title: 'E-Cell Pitch Day & Investor Meet', date: '2026-10-28', time: '15:00', type: 'workshop', location: 'Incubation Hub Hall 2', description: 'Pitch stage for student ventures with feedback from angel investors and alumni founders.', school: 'Ecell' }
+            ];
+
+            function getEvents() {
+                const stored = localStorage.getItem('swp_events');
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            // Ensure default rich events are present
+                            let changed = false;
+                            DEFAULT_EVENTS.forEach(defEvt => {
+                                if (!parsed.some(e => e.id === defEvt.id)) {
+                                    parsed.push(defEvt);
+                                    changed = true;
+                                }
+                            });
+                            if (changed) localStorage.setItem('swp_events', JSON.stringify(parsed));
+                            return parsed;
+                        }
+                    } catch(e) {}
+                }
+                localStorage.setItem('swp_events', JSON.stringify(DEFAULT_EVENTS));
+                return DEFAULT_EVENTS;
+            }
+
+            function saveEvents(events) {
+                localStorage.setItem('swp_events', JSON.stringify(events));
+            }
+
+            function addEvent(eventData) {
+                const events = getEvents();
+                eventData.id = 'evt-' + Date.now();
+                events.push(eventData);
+                saveEvents(events);
+                return eventData;
+            }
+
+            function deleteEvent(eventId) {
+                let events = getEvents();
+                events = events.filter(e => e.id !== eventId);
+                saveEvents(events);
+            }
+
+            // ===== RSVP TRACKING (localStorage) =====
+            function getRsvps() {
+                const stored = localStorage.getItem('swp_rsvps');
+                if (stored) {
+                    try { return JSON.parse(stored); } catch(e) {}
+                }
+                return ['default-1']; // Default RSVP for demo
+            }
+
+            function toggleRsvp(eventId) {
+                let rsvps = getRsvps();
+                const exists = rsvps.includes(eventId);
+                const allEvts = getEvents();
+                const evt = allEvts.find(e => e.id === eventId);
+                const title = evt ? evt.title : 'Event';
+                if (exists) {
+                    rsvps = rsvps.filter(id => id !== eventId);
+                    localStorage.setItem('swp_rsvps', JSON.stringify(rsvps));
+                    showToast(`RSVP cancelled for "${title}"`, 'info');
+                } else {
+                    rsvps.push(eventId);
+                    localStorage.setItem('swp_rsvps', JSON.stringify(rsvps));
+                    showToast(`RSVP confirmed for "${title}"! See you there.`, 'success');
+                }
+                renderAgenda();
+            }
+            window.toggleRsvp = toggleRsvp;
+
+            // ===== WIDE CALENDAR & INTERACTIVE AGENDA RENDERING =====
+            const monthTitle = document.getElementById('calendar-month-title');
+            const calendarGrid = document.getElementById('calendar-grid');
+            const prevBtn = document.getElementById('prev-month-btn');
+            const nextBtn = document.getElementById('next-month-btn');
+            const todayBtn = document.getElementById('today-btn');
+            const eventsCountPill = document.getElementById('calendar-events-count-pill');
+            let currentCalDate = new Date(2026, 9, 1);
+            let currentSelectedDate = '2026-10-12'; // Default selected date with an event
+            let currentCalendarFilter = 'all';
+
+            const typeColors = {
+                tech: { 
+                    dot: 'bg-blue-500', 
+                    pillBg: 'bg-blue-50 dark:bg-blue-900/40 border border-blue-200 dark:border-blue-800/60',
+                    pillText: 'text-blue-700 dark:text-blue-300',
+                    badgeDark: 'bg-blue-900/60 text-blue-300 border border-blue-700/50',
+                    cellBg: 'bg-blue-50/40 dark:bg-blue-950/20 border-blue-200/80 dark:border-blue-900/40'
+                },
+                cultural: { 
+                    dot: 'bg-pink-500', 
+                    pillBg: 'bg-pink-50 dark:bg-pink-900/40 border border-pink-200 dark:border-pink-800/60',
+                    pillText: 'text-pink-700 dark:text-pink-300',
+                    badgeDark: 'bg-pink-900/60 text-pink-300 border border-pink-700/50',
+                    cellBg: 'bg-pink-50/40 dark:bg-pink-950/20 border-pink-200/80 dark:border-pink-900/40'
+                },
+                sports: { 
+                    dot: 'bg-green-500', 
+                    pillBg: 'bg-green-50 dark:bg-green-900/40 border border-green-200 dark:border-green-800/60',
+                    pillText: 'text-green-700 dark:text-green-300',
+                    badgeDark: 'bg-green-900/60 text-green-300 border border-green-700/50',
+                    cellBg: 'bg-green-50/40 dark:bg-green-950/20 border-green-200/80 dark:border-green-900/40'
+                },
+                academic: { 
+                    dot: 'bg-amber-500', 
+                    pillBg: 'bg-amber-50 dark:bg-amber-900/40 border border-amber-200 dark:border-amber-800/60',
+                    pillText: 'text-amber-700 dark:text-amber-300',
+                    badgeDark: 'bg-amber-900/60 text-amber-300 border border-amber-700/50',
+                    cellBg: 'bg-amber-50/40 dark:bg-amber-950/20 border-amber-200/80 dark:border-amber-900/40'
+                },
+                workshop: { 
+                    dot: 'bg-purple-500', 
+                    pillBg: 'bg-purple-50 dark:bg-purple-900/40 border border-purple-200 dark:border-purple-800/60',
+                    pillText: 'text-purple-700 dark:text-purple-300',
+                    badgeDark: 'bg-purple-900/60 text-purple-300 border border-purple-700/50',
+                    cellBg: 'bg-purple-50/40 dark:bg-purple-950/20 border-purple-200/80 dark:border-purple-900/40'
+                },
+                seminar: { 
+                    dot: 'bg-indigo-500', 
+                    pillBg: 'bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-200 dark:border-indigo-800/60',
+                    pillText: 'text-indigo-700 dark:text-indigo-300',
+                    badgeDark: 'bg-indigo-900/60 text-indigo-300 border border-indigo-700/50',
+                    cellBg: 'bg-indigo-50/40 dark:bg-indigo-950/20 border-indigo-200/80 dark:border-indigo-900/40'
+                }
+            };
+
+            function formatEventTime(timeVal) {
+                if (!timeVal) return '';
+                const parts = timeVal.split(':');
+                if (parts.length < 2) return timeVal;
+                const h = parseInt(parts[0], 10);
+                const m = parts[1];
+                const ampm = h >= 12 ? 'PM' : 'AM';
+                const hour12 = h % 12 || 12;
+                return `${hour12}:${m} ${ampm}`;
+            }
+
+            function selectDate(dateStr) {
+                currentSelectedDate = dateStr;
+                renderCalendar();
+                renderAgenda();
+            }
+            window.selectDate = selectDate;
+
+            window.quickAddEventForDate = function(dateStr) {
+                const addEventNav = document.getElementById('add-event-nav');
+                if (addEventNav) addEventNav.click();
+                const dateInput = document.getElementById('event-date');
+                if (dateInput) {
+                    dateInput.value = dateStr;
+                    dateInput.dispatchEvent(new Event('input'));
+                }
+                showToast(`Creating new event for ${dateStr}`, 'info');
+            };
+
+            function renderCalendar() {
+                if (!calendarGrid || !monthTitle) return;
+                const year = currentCalDate.getFullYear();
+                const month = currentCalDate.getMonth();
+                const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+                monthTitle.textContent = `${monthNames[month]} ${year}`;
+
+                // Build event lookup for this month from localStorage
+                const events = getEvents();
+                const eventMap = {};
+                let monthEventCount = 0;
+
+                events.forEach(evt => {
+                    const d = new Date(evt.date + 'T00:00:00');
+                    if (d.getFullYear() === year && d.getMonth() === month) {
+                        const day = d.getDate();
+                        if (!eventMap[day]) eventMap[day] = [];
+                        eventMap[day].push(evt);
+                        monthEventCount++;
+                    }
+                });
+
+                if (eventsCountPill) {
+                    eventsCountPill.textContent = `${monthEventCount} ${monthEventCount === 1 ? 'Event' : 'Events'}`;
+                }
+
+                let html = '';
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const daysInPrevMonth = new Date(year, month, 0).getDate();
+                const todayObj = new Date();
+
+                // Prev month days
+                for (let i = firstDay - 1; i >= 0; i--) {
+                    html += `
+                        <div class="min-h-[64px] sm:min-h-[76px] md:min-h-[82px] p-2 rounded-xl sm:rounded-2xl border border-transparent text-gray-300 dark:text-gray-600 flex items-start justify-start text-xs font-medium opacity-40">
+                            ${daysInPrevMonth - i}
+                        </div>
+                    `;
+                }
+
+                // Current month days
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+                    const dayEvents = eventMap[i] || [];
+                    const visibleEvents = (currentCalendarFilter === 'all') 
+                        ? dayEvents 
+                        : dayEvents.filter(e => e.type === currentCalendarFilter);
+
+                    const isSelected = (dateStr === currentSelectedDate);
+                    const isToday = (todayObj.getFullYear() === year && todayObj.getMonth() === month && todayObj.getDate() === i);
+
+                    let cellClasses = 'calendar-cell min-h-[64px] sm:min-h-[76px] md:min-h-[82px] p-1.5 sm:p-2 rounded-xl sm:rounded-2xl border flex flex-col justify-between transition-all cursor-pointer relative ';
+
+                    if (isSelected) {
+                        cellClasses += 'ring-2 ring-red-500 ring-offset-2 dark:ring-offset-gray-800 border-red-500 bg-red-50/30 dark:bg-red-950/30 shadow-md ';
+                    } else if (visibleEvents.length > 0) {
+                        const primaryEvt = visibleEvents[0];
+                        const colors = typeColors[primaryEvt.type] || typeColors.tech;
+                        cellClasses += `${colors.cellBg} hover:border-gray-300 dark:hover:border-gray-600 hover:shadow-sm `;
+                    } else {
+                        cellClasses += 'border-gray-100 dark:border-gray-700/60 hover:bg-gray-50 dark:hover:bg-gray-750 hover:border-gray-200 dark:hover:border-gray-700 ';
+                    }
+
+                    // Top row: Day number + multi-event badge
+                    let topRow = `
+                        <div class="flex items-center justify-between">
+                            <span class="${isToday ? 'w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center text-xs font-bold shadow-xs' : (visibleEvents.length > 0 ? 'text-xs sm:text-sm font-bold text-gray-900 dark:text-white' : 'text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300')}">${i}</span>
+                            ${visibleEvents.length > 1 ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-gray-200/80 dark:bg-gray-700 text-gray-700 dark:text-gray-300">+${visibleEvents.length - 1}</span>` : ''}
+                        </div>
+                    `;
+
+                    // Bottom/Middle: Event chip
+                    let eventPill = '';
+                    if (visibleEvents.length > 0) {
+                        const firstEvt = visibleEvents[0];
+                        const catConfig = typeColors[firstEvt.type] || typeColors.tech;
+                        eventPill = `
+                            <div class="mt-1 flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[10px] font-semibold ${catConfig.pillBg} ${catConfig.pillText} truncate">
+                                <span class="w-1.5 h-1.5 rounded-full ${catConfig.dot} flex-shrink-0"></span>
+                                <span class="truncate hidden sm:inline">${firstEvt.title}</span>
+                                <span class="sm:hidden text-[9px] truncate">${firstEvt.type.slice(0,3)}</span>
+                            </div>
+                        `;
+                    }
+
+                    html += `
+                        <div class="${cellClasses}" data-date="${dateStr}" data-has-events="${dayEvents.length > 0 ? '1' : '0'}">
+                            ${topRow}
+                            ${eventPill}
+                        </div>
+                    `;
+                }
+
+                // Next month fill cells
+                const totalCells = firstDay + daysInMonth;
+                const remainingCells = 42 - totalCells;
+                for (let i = 1; i <= remainingCells; i++) {
+                    if (totalCells + i > 35 && remainingCells < 7) break;
+                    html += `
+                        <div class="min-h-[64px] sm:min-h-[76px] md:min-h-[82px] p-2 rounded-xl sm:rounded-2xl border border-transparent text-gray-300 dark:text-gray-600 flex items-start justify-start text-xs font-medium opacity-40">
+                            ${i}
+                        </div>
+                    `;
+                }
+
+                calendarGrid.innerHTML = html;
+
+                // Attach click & hover events to cells
+                calendarGrid.querySelectorAll('.calendar-cell').forEach(cell => {
+                    const dateStr = cell.getAttribute('data-date');
+                    const dayNum = parseInt(dateStr.split('-')[2], 10);
+                    const dayEvents = eventMap[dayNum] || [];
+
+                    cell.addEventListener('click', () => {
+                        selectDate(dateStr);
+                    });
+
+                    if (dayEvents.length > 0) {
+                        cell.addEventListener('mouseenter', () => {
+                            showCalendarPopover(cell, dayEvents, dateStr);
+                        });
+                        cell.addEventListener('mousemove', () => {
+                            showCalendarPopover(cell, dayEvents, dateStr);
+                        });
+                        cell.addEventListener('mouseleave', () => {
+                            hideCalendarPopover();
+                        });
+                    }
+                });
+            }
+
+            // ===== CALENDAR HOVER POPOVER =====
+            function showCalendarPopover(cell, events, dateStr) {
+                if (!events || events.length === 0) return;
+                const popover = document.getElementById('calendar-hover-popover');
+                const content = document.getElementById('calendar-popover-content');
+                if (!popover || !content) return;
+
+                const d = new Date(dateStr + 'T00:00:00');
+                const formattedDate = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+
+                let innerHtml = `
+                    <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-gray-700/80">
+                        <span class="text-xs font-semibold text-gray-300 flex items-center gap-1.5">
+                            <i class="far fa-calendar-alt text-red-400"></i> ${formattedDate}
+                        </span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-900/40 text-red-300 border border-red-800/50">
+                            ${events.length} ${events.length === 1 ? 'Event' : 'Events'}
+                        </span>
+                    </div>
+                    <div class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                `;
+
+                events.forEach(evt => {
+                    const catConfig = typeColors[evt.type] || typeColors.tech;
+                    const timeStr = formatEventTime(evt.time);
+                    innerHtml += `
+                        <div class="bg-gray-800/90 rounded-xl p-3 border border-gray-700/70">
+                            <div class="flex items-center justify-between gap-1 mb-1.5">
+                                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md ${catConfig.badgeDark || 'bg-blue-900/60 text-blue-300'}">
+                                    ${evt.type}
+                                </span>
+                                ${timeStr ? `<span class="text-[11px] font-semibold text-gray-300 flex items-center gap-1"><i class="far fa-clock text-amber-400"></i> ${timeStr}</span>` : ''}
+                            </div>
+                            <h6 class="font-bold text-sm text-white leading-snug mb-1">${evt.title}</h6>
+                            <div class="space-y-1 text-[11px] text-gray-400">
+                                ${evt.location ? `<p class="flex items-center gap-1.5 truncate"><i class="fas fa-map-marker-alt text-red-400 flex-shrink-0 w-3 text-center"></i> ${evt.location}</p>` : ''}
+                                ${evt.school ? `<p class="flex items-center gap-1.5"><i class="fas fa-university text-gray-400 flex-shrink-0 w-3 text-center"></i> ${evt.school}</p>` : ''}
+                            </div>
+                            ${evt.description ? `<p class="text-[11px] text-gray-300 mt-2 bg-gray-900/60 p-2 rounded-lg line-clamp-2 leading-relaxed border border-gray-750">${evt.description}</p>` : ''}
+                        </div>
+                    `;
+                });
+
+                innerHtml += `
+                    </div>
+                    <div class="mt-2.5 pt-2 border-t border-gray-700/80 flex items-center justify-between text-[10px] text-gray-400">
+                        <span class="flex items-center gap-1"><i class="fas fa-hand-pointer text-red-400"></i> Click date to view full agenda</span>
+                    </div>
+                `;
+
+                content.innerHTML = innerHtml;
+
+                // Position calculation
+                const rect = cell.getBoundingClientRect();
+                const popoverWidth = 320;
+                
+                let left = rect.left + (rect.width / 2) - (popoverWidth / 2);
+                if (left < 16) left = 16;
+                if (left + popoverWidth > window.innerWidth - 16) {
+                    left = window.innerWidth - popoverWidth - 16;
+                }
+
+                popover.style.display = 'block';
+                popover.style.visibility = 'visible';
+                const popoverHeight = popover.offsetHeight || 220;
+                let top = rect.top - popoverHeight - 12;
+
+                if (top < 16) {
+                    top = rect.bottom + 12;
+                }
+
+                popover.style.left = `${Math.round(left)}px`;
+                popover.style.top = `${Math.round(top)}px`;
+                popover.style.opacity = '1';
+                popover.style.pointerEvents = 'none';
+                popover.style.transform = 'translateY(0) scale(1)';
+            }
+
+            function hideCalendarPopover() {
+                const popover = document.getElementById('calendar-hover-popover');
+                if (popover) {
+                    popover.style.opacity = '0';
+                    popover.style.transform = 'translateY(-8px) scale(0.95)';
+                }
+            }
+
+            // ===== AGENDA (DAY SCHEDULE) RENDERING =====
+            function renderAgenda() {
+                const agendaTitle = document.getElementById('agenda-date-title');
+                const agendaBadge = document.getElementById('agenda-event-badge');
+                const agendaList = document.getElementById('agenda-events-list');
+                const highlightsContainer = document.getElementById('agenda-month-highlights');
+                if (!agendaList) return;
+
+                const d = new Date(currentSelectedDate + 'T00:00:00');
+                const formatted = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+                if (agendaTitle) agendaTitle.textContent = formatted;
+
+                const allEvents = getEvents();
+                const dayEvents = allEvents.filter(e => e.date === currentSelectedDate);
+                const rsvps = getRsvps();
+
+                if (agendaBadge) {
+                    if (dayEvents.length === 0) {
+                        agendaBadge.textContent = 'No Events';
+                        agendaBadge.className = 'px-2.5 py-1 text-xs font-bold rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400';
+                    } else {
+                        agendaBadge.textContent = `${dayEvents.length} ${dayEvents.length === 1 ? 'Event' : 'Events'}`;
+                        agendaBadge.className = 'px-2.5 py-1 text-xs font-bold rounded-lg bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300';
+                    }
+                }
+
+                if (dayEvents.length === 0) {
+                    agendaList.innerHTML = `
+                        <div class="text-center py-7 px-4 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700">
+                            <div class="w-12 h-12 mx-auto rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-400 text-lg mb-3">
+                                <i class="far fa-calendar"></i>
+                            </div>
+                            <h6 class="font-bold text-sm text-gray-800 dark:text-gray-200">No Events Scheduled</h6>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 max-w-[220px] mx-auto">There are no campus events on this date. Select another date or check upcoming events.</p>
+                            ${isAdmin ? `
+                                <button onclick="quickAddEventForDate('${currentSelectedDate}')" class="mt-4 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all inline-flex items-center gap-1.5">
+                                    <i class="fas fa-plus"></i> Add Event on this Date
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                } else {
+                    agendaList.innerHTML = dayEvents.map(evt => {
+                        const isAttending = rsvps.includes(evt.id);
+                        const catColors = typeColors[evt.type] || typeColors.tech;
+                        const timeStr = formatEventTime(evt.time);
+                        return `
+                            <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-xs hover:shadow-md transition-all">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full ${catColors.pillBg} ${catColors.pillText}">
+                                        ${evt.type}
+                                    </span>
+                                    ${timeStr ? `<span class="text-xs font-semibold text-gray-600 dark:text-gray-300 flex items-center gap-1.5"><i class="far fa-clock text-red-500"></i> ${timeStr}</span>` : ''}
+                                </div>
+                                <h6 class="font-bold text-base text-gray-900 dark:text-white leading-snug mb-2">${evt.title}</h6>
+                                <div class="space-y-1.5 text-xs text-gray-500 dark:text-gray-400 mb-3.5">
+                                    ${evt.location ? `<p class="flex items-center gap-2"><i class="fas fa-map-marker-alt text-red-400 w-3.5 text-center"></i> ${evt.location}</p>` : ''}
+                                    ${evt.school ? `<p class="flex items-center gap-2"><i class="fas fa-university text-gray-400 w-3.5 text-center"></i> ${evt.school}</p>` : ''}
+                                </div>
+                                ${evt.description ? `<p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed bg-gray-50 dark:bg-gray-750 p-2.5 rounded-xl mb-3.5 border border-gray-100 dark:border-gray-700/60">${evt.description}</p>` : ''}
+                                <div class="flex items-center gap-2 pt-1">
+                                    <button onclick="toggleRsvp('${evt.id}')" class="flex-1 py-2 px-3 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 ${
+                                        isAttending 
+                                        ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
+                                        : 'bg-red-600 hover:bg-red-700 text-white shadow-xs hover:shadow-sm'
+                                    }">
+                                        <i class="${isAttending ? 'fas fa-check-circle' : 'fas fa-ticket-alt'}"></i>
+                                        ${isAttending ? 'Attending' : 'RSVP Now'}
+                                    </button>
+                                    ${isAdmin ? `
+                                        <button onclick="deleteEvent('${evt.id}'); showToast('Event deleted', 'info'); renderCalendar(); renderAgenda(); renderRecentEvents(); renderManageEvents();" class="p-2 text-gray-400 hover:text-red-600 dark:hover:text-red-400 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="Delete Event">
+                                            <i class="far fa-trash-alt text-xs"></i>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                // Month Highlights
+                if (highlightsContainer) {
+                    const sortedUpcoming = [...allEvents]
+                        .filter(e => e.date !== currentSelectedDate)
+                        .sort((a, b) => new Date(a.date) - new Date(b.date))
+                        .slice(0, 3);
+
+                    if (sortedUpcoming.length === 0) {
+                        highlightsContainer.innerHTML = '<p class="text-xs text-gray-400 italic">No other events this month.</p>';
+                    } else {
+                        highlightsContainer.innerHTML = sortedUpcoming.map(evt => {
+                            const ed = new Date(evt.date + 'T00:00:00');
+                            const catColors = typeColors[evt.type] || typeColors.tech;
+                            const datePill = ed.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                            return `
+                                <div onclick="selectDate('${evt.date}')" class="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 hover:border-red-200 dark:hover:border-red-900 cursor-pointer transition-all group">
+                                    <div class="flex items-center gap-2 min-w-0 pr-2">
+                                        <span class="w-2 h-2 rounded-full ${catColors.dot} flex-shrink-0"></span>
+                                        <span class="text-xs font-semibold text-gray-800 dark:text-gray-200 truncate group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">${evt.title}</span>
+                                    </div>
+                                    <span class="text-[10px] font-bold text-gray-500 dark:text-gray-400 px-2 py-0.5 rounded-md bg-gray-50 dark:bg-gray-750 flex-shrink-0">${datePill}</span>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                }
+            }
+
+            // ===== TIMELINE VIEW RENDERING =====
+            function renderTimeline() {
+                const timelineContainer = document.getElementById('timeline-events-list');
+                if (!timelineContainer) return;
+                const events = getEvents();
+                const sorted = [...events].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+                timelineContainer.innerHTML = sorted.map(evt => {
+                    const d = new Date(evt.date + 'T00:00:00');
+                    const dateFormatted = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    const catColors = typeColors[evt.type] || typeColors.tech;
+                    const timeStr = formatEventTime(evt.time);
+                    return `
+                        <div class="relative group">
+                            <span class="absolute -left-[30px] top-1.5 w-4 h-4 rounded-full border-2 border-white dark:border-gray-800 ${catColors.dot} ring-4 ring-gray-100 dark:ring-gray-700"></span>
+                            <div class="bg-gray-50 dark:bg-gray-750 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 hover:shadow-md transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                    <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${catColors.pillBg} ${catColors.pillText}">${evt.type}</span>
+                                    <span class="text-xs font-bold text-gray-500 dark:text-gray-400"><i class="far fa-calendar mr-1"></i>${dateFormatted} ${timeStr ? `• ${timeStr}` : ''}</span>
+                                </div>
+                                <h5 class="text-base font-bold text-gray-900 dark:text-white mb-1">${evt.title}</h5>
+                                <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed mb-3">${evt.description || ''}</p>
+                                <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                                    <span class="flex items-center gap-1.5"><i class="fas fa-map-marker-alt text-red-500"></i> ${evt.location}</span>
+                                    <button onclick="selectDate('${evt.date}'); document.querySelector('[data-view=\\'calendar\\']').click();" class="text-red-600 hover:text-red-700 font-bold">View in Calendar →</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Month navigation
+            if (prevBtn) prevBtn.addEventListener('click', () => { currentCalDate.setMonth(currentCalDate.getMonth() - 1); renderCalendar(); });
+            if (nextBtn) nextBtn.addEventListener('click', () => { currentCalDate.setMonth(currentCalDate.getMonth() + 1); renderCalendar(); });
+            if (todayBtn) todayBtn.addEventListener('click', () => {
+                currentCalDate = new Date();
+                const y = currentCalDate.getFullYear();
+                const m = String(currentCalDate.getMonth() + 1).padStart(2, '0');
+                const d = String(currentCalDate.getDate()).padStart(2, '0');
+                currentSelectedDate = `${y}-${m}-${d}`;
+                renderCalendar();
+                renderAgenda();
+            });
+
+            // Calendar Category Quick Filters
+            const calFilterBtns = document.querySelectorAll('.cal-filter-btn');
+            calFilterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    calFilterBtns.forEach(b => {
+                        b.className = 'cal-filter-btn px-3 py-1.5 rounded-lg font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all flex items-center gap-1.5';
+                    });
+                    btn.className = 'cal-filter-btn px-3 py-1.5 rounded-lg font-semibold transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-xs flex items-center gap-1.5';
+                    currentCalendarFilter = btn.getAttribute('data-cal-filter');
+                    renderCalendar();
+                });
+            });
+
+            // Initial renders
+            renderCalendar();
+            renderAgenda();
+            renderTimeline();
+
+            // ===== ADD EVENT FORM (Admin) =====
+            const addEventForm = document.getElementById('add-event-form');
+            if (addEventForm) {
+                // Live preview
+                const previewTitle = document.getElementById('preview-title');
+                const previewDate = document.getElementById('preview-date');
+                const previewDesc = document.getElementById('preview-desc');
+                const previewLocation = document.getElementById('preview-location');
+                const previewSchool = document.getElementById('preview-school');
+                const previewTypeBadge = document.getElementById('preview-type-badge');
+
+                const typeBadgeColors = {
+                    tech: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
+                    cultural: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
+                    sports: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300',
+                    academic: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+                    workshop: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
+                    seminar: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300'
+                };
+
+                document.getElementById('event-title').addEventListener('input', e => previewTitle.textContent = e.target.value || 'Event Title');
+                document.getElementById('event-date').addEventListener('input', e => {
+                    if (e.target.value) {
+                        const d = new Date(e.target.value + 'T00:00:00');
+                        const timeVal = document.getElementById('event-time').value;
+                        let timeStr = '';
+                        if (timeVal) {
+                            const [h, m] = timeVal.split(':');
+                            const ampm = h >= 12 ? 'PM' : 'AM';
+                            timeStr = ` • ${h % 12 || 12}:${m} ${ampm}`;
+                        }
+                        previewDate.innerHTML = `<i class="far fa-calendar-alt w-4"></i> ${d.toLocaleDateString('en-US', {month:'short',day:'numeric'})}${timeStr}`;
+                    }
+                });
+                document.getElementById('event-time').addEventListener('input', () => {
+                    // Trigger date preview update
+                    document.getElementById('event-date').dispatchEvent(new Event('input'));
+                });
+                document.getElementById('event-description').addEventListener('input', e => previewDesc.textContent = e.target.value || 'Event description will appear here...');
+                document.getElementById('event-location').addEventListener('input', e => previewLocation.innerHTML = `<i class="fas fa-map-marker-alt text-red-400 w-4"></i> ${e.target.value || 'Location'}`);
+                document.getElementById('event-school').addEventListener('change', e => previewSchool.innerHTML = `<i class="fas fa-university text-gray-400 w-4"></i> ${e.target.value}`);
+                document.getElementById('event-type').addEventListener('change', e => {
+                    const type = e.target.value;
+                    const colorClass = typeBadgeColors[type] || 'bg-gray-100 text-gray-500';
+                    previewTypeBadge.className = `text-xs font-bold px-2.5 py-1 ${colorClass} rounded-md mb-3 inline-block`;
+                    previewTypeBadge.textContent = type.charAt(0).toUpperCase() + type.slice(1);
+                });
+
+                // Submit new event
+                addEventForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const newEvent = {
+                        title: document.getElementById('event-title').value,
+                        date: document.getElementById('event-date').value,
+                        time: document.getElementById('event-time').value,
+                        type: document.getElementById('event-type').value,
+                        location: document.getElementById('event-location').value,
+                        description: document.getElementById('event-description').value,
+                        school: document.getElementById('event-school').value
+                    };
+
+                    addEvent(newEvent);
+                    showToast(`"${newEvent.title}" has been published to the calendar!`, 'success');
+                    addEventForm.reset();
+
+                    // Reset preview
+                    previewTitle.textContent = 'Event Title';
+                    previewDate.innerHTML = '<i class="far fa-calendar-alt w-4"></i> Select a date';
+                    previewDesc.textContent = 'Event description will appear here...';
+                    previewLocation.innerHTML = '<i class="fas fa-map-marker-alt text-red-400 w-4"></i> Location';
+                    previewSchool.innerHTML = '<i class="fas fa-university text-gray-400 w-4"></i> All';
+                    previewTypeBadge.className = 'text-xs font-bold px-2.5 py-1 bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400 rounded-md mb-3 inline-block';
+                    previewTypeBadge.textContent = 'Type';
+
+                    // Re-render calendar, agenda, timeline, and recent events
+                    renderCalendar();
+                    renderAgenda();
+                    renderTimeline();
+                    renderRecentEvents();
+                    renderManageEvents();
+                });
+            }
+
+            // ===== RECENT EVENTS LIST (in Add Event sidebar) =====
+            function renderRecentEvents() {
+                const container = document.getElementById('recent-events-list');
+                if (!container) return;
+                const events = getEvents();
+                const sorted = [...events].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+
+                if (sorted.length === 0) {
+                    container.innerHTML = '<p class="text-sm text-gray-400 dark:text-gray-500 italic">No events added yet.</p>';
+                    return;
+                }
+
+                container.innerHTML = sorted.map(evt => {
+                    const d = new Date(evt.date + 'T00:00:00');
+                    const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    const badgeColors = {
+                        tech: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+                        cultural: 'bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300',
+                        sports: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300',
+                        academic: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+                        workshop: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
+                        seminar: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300'
+                    };
+                    const badgeClass = badgeColors[evt.type] || 'bg-gray-100 text-gray-600';
+                    return `
+                        <div class="bg-gray-50 dark:bg-gray-700/40 rounded-xl p-3.5 border border-gray-100 dark:border-gray-700">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-bold px-2 py-0.5 ${badgeClass} rounded-md inline-block mb-1">${evt.type.charAt(0).toUpperCase() + evt.type.slice(1)}</span>
+                                    <p class="text-sm font-bold text-gray-800 dark:text-white truncate">${evt.title}</p>
+                                    <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5"><i class="far fa-calendar-alt mr-1"></i>${dateStr}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            renderRecentEvents();
+
+            // ===== MANAGE EVENTS TABLE (Admin) =====
+            function renderManageEvents() {
+                const container = document.getElementById('events-table-body');
+                const countEl = document.getElementById('total-events-count');
+                if (!container) return;
+                const events = getEvents();
+                const sorted = [...events].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+                if (countEl) countEl.textContent = `${sorted.length} event${sorted.length !== 1 ? 's' : ''}`;
+
+                if (sorted.length === 0) {
+                    container.innerHTML = '<div class="p-8 text-center text-gray-400 dark:text-gray-500"><i class="fas fa-calendar-times text-4xl mb-3"></i><p class="font-semibold">No events found</p></div>';
+                    return;
+                }
+
+                container.innerHTML = sorted.map(evt => {
+                    const d = new Date(evt.date + 'T00:00:00');
+                    const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    const timeStr = evt.time ? (() => { const [h, m] = evt.time.split(':'); return `${h % 12 || 12}:${m} ${h >= 12 ? 'PM' : 'AM'}`; })() : '';
+                    const typeLabel = evt.type ? evt.type.charAt(0).toUpperCase() + evt.type.slice(1) : 'Event';
+                    return `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between p-5 gap-3 hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+                            <div class="flex items-start gap-4 min-w-0">
+                                <div class="w-12 h-12 rounded-xl bg-red-50 dark:bg-red-900/30 flex items-center justify-center text-red-600 dark:text-red-400 font-bold text-sm flex-shrink-0">
+                                    ${d.getDate()}<br><span class="text-[9px] font-semibold uppercase">${d.toLocaleDateString('en-US', {month:'short'})}</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="font-bold text-gray-900 dark:text-white truncate">${evt.title}</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                                        <span class="inline-flex items-center gap-1"><i class="far fa-clock"></i> ${timeStr}</span>
+                                        <span class="mx-2">•</span>
+                                        <span class="inline-flex items-center gap-1"><i class="fas fa-map-marker-alt"></i> ${evt.location}</span>
+                                        <span class="mx-2">•</span>
+                                        <span>${typeLabel}</span>
+                                    </p>
+                                </div>
+                            </div>
+                            <button class="delete-event-btn flex-shrink-0 px-4 py-2 rounded-lg bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40 text-red-600 dark:text-red-400 font-semibold text-sm transition-all flex items-center gap-2" data-id="${evt.id}">
+                                <i class="fas fa-trash-alt text-xs"></i> Delete
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+                // Attach delete handlers
+                container.querySelectorAll('.delete-event-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-id');
+                        const evt = getEvents().find(e => e.id === id);
+                        deleteEvent(id);
+                        showToast(`"${evt ? evt.title : 'Event'}" has been deleted.`, 'error');
+                        renderManageEvents();
+                        renderRecentEvents();
+                        renderCalendar();
+                    });
+                });
+            }
+            renderManageEvents();
+
+            // ===== MOBILE MENU TOGGLE =====
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const sidebarNav = document.getElementById('sidebar-nav');
+            mobileMenuBtn.addEventListener('click', () => {
+                sidebarNav.classList.toggle('hidden');
+            });
+
+            // ===== TAB SWITCHING =====
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            navButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    navButtons.forEach(b => {
+                        b.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-gray-100 transition-all';
+                    });
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left font-medium transition-all bg-red-50 text-red-700 dark:bg-red-900/40 dark:text-red-300';
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        content.style.animation = 'none';
+                        content.offsetHeight;
+                        content.style.animation = null;
+                    });
+                    const targetId = btn.getAttribute('data-target');
+                    document.getElementById(targetId).classList.add('active');
+
+                    // Re-render data when switching to manage/calendar views
+                    if (targetId === 'manage-events-module') renderManageEvents();
+                    if (targetId === 'events-module') renderCalendar();
+
+                    if (window.innerWidth < 768) {
+                        sidebarNav.classList.add('hidden');
+                    }
+                });
+            });
+
+            // ===== FILTER DROPDOWN LOGIC =====
+            const filterPills = document.querySelectorAll('.filter-pill');
+            const dropdownItems = document.querySelectorAll('.filter-dropdown-item');
+            const inactiveBtn = 'filter-pill px-6 py-2.5 rounded-full border border-gray-200 bg-white text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 text-sm font-semibold shadow-sm transition-all hover:bg-gray-50 hover:text-gray-900 dark:hover:bg-gray-700 dark:hover:text-white flex items-center gap-2';
+            const activeBtn = 'filter-pill px-6 py-2.5 rounded-full border border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-900/40 dark:text-red-300 text-sm font-semibold shadow-sm transition-all hover:bg-red-100 dark:hover:bg-red-900 active flex items-center gap-2';
+
+            function setActiveFilter(filterValue) {
+                filterPills.forEach(p => { p.className = inactiveBtn; });
+                dropdownItems.forEach(item => item.classList.remove('active-filter'));
+                dropdownItems.forEach(item => {
+                    if (item.getAttribute('data-filter') === filterValue) {
+                        item.classList.add('active-filter');
+                        const parentBtn = item.closest('.filter-dropdown').querySelector('.filter-pill');
+                        if (parentBtn) parentBtn.className = activeBtn;
+                    }
+                });
+            }
+
+            dropdownItems.forEach(item => {
+                item.addEventListener('click', () => setActiveFilter(item.getAttribute('data-filter')));
+            });
+            filterPills.forEach(pill => {
+                pill.addEventListener('click', () => setActiveFilter(pill.getAttribute('data-filter')));
+            });
+
+            // ===== VIEW TOGGLE =====
+            const viewBtns = document.querySelectorAll('.view-btn');
+            const calViewContainer = document.getElementById('calendar-view-container');
+            const timelineViewContainer = document.getElementById('timeline-view-container');
+
+            viewBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const viewType = btn.getAttribute('data-view');
+                    viewBtns.forEach(b => {
+                        b.className = 'view-btn px-4 py-2 rounded-md text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm font-semibold transition-all duration-200';
+                    });
+                    btn.className = 'view-btn px-4 py-2 rounded-md bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm text-sm font-semibold transition-all duration-200';
+
+                    if (viewType === 'timeline') {
+                        if (calViewContainer) calViewContainer.classList.add('hidden');
+                        if (timelineViewContainer) {
+                            timelineViewContainer.classList.remove('hidden');
+                            renderTimeline();
+                        }
+                    } else {
+                        if (timelineViewContainer) timelineViewContainer.classList.add('hidden');
+                        if (calViewContainer) calViewContainer.classList.remove('hidden');
+                    }
+                });
+            });
+
+            // ===== DARK THEME TOGGLE =====
+            const themeToggle = document.getElementById('theme-toggle');
+            if (themeToggle) {
+                if (document.documentElement.classList.contains('dark')) {
+                    themeToggle.checked = true;
+                }
+                themeToggle.addEventListener('change', () => {
+                    if (themeToggle.checked) {
+                        document.documentElement.classList.add('dark');
+                        localStorage.setItem('theme', 'dark');
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                        localStorage.setItem('theme', 'light');
+                    }
+                });
+            }
+
+            // ===== LOGOUT =====
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    localStorage.removeItem('userRole');
+                    localStorage.removeItem('userId');
+                    localStorage.removeItem('userName');
+                    window.location.href = 'login.html';
+                });
+            }
+        });
+    </script>
+    <!-- Floating Event Hover Popover (Attached directly to body) -->
+    <div id="calendar-hover-popover" class="fixed opacity-0 pointer-events-none transition-all duration-200 transform -translate-y-2 scale-95 w-80 max-w-[calc(100vw-32px)]" style="z-index: 999999;">
+        <div class="bg-gray-900/95 dark:bg-gray-900/95 text-white backdrop-blur-md rounded-2xl p-4 shadow-2xl border border-gray-700/80 ring-1 ring-white/10">
+            <div id="calendar-popover-content">
+                <!-- Popover body filled dynamically -->
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
